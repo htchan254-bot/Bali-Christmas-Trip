@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bali 2025 Action Trip</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- SortableJS for Drag and Drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #E76F51; /* More energetic orange for Action edition */
+            --dark: #1D3557;
+            --light: #F1FAEE;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #F8F9FA;
+            color: var(--dark);
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        h1, h2, h3, .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn.active {
+            background-color: #1D3557;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(29, 53, 87, 0.3);
+        }
+
+        .flight-ticket {
+            background: radial-gradient(circle at left center, transparent 10px, white 10px),
+                        radial-gradient(circle at right center, transparent 10px, white 10px);
+            background-position: top left, top right;
+            background-size: 50% 100%;
+            background-repeat: no-repeat;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #E63946;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4);
+            transition: transform 0.2s;
+            z-index: 50;
+        }
+        .fab:active { transform: scale(0.9); }
+    </style>
+</head>
+<body class="bg-[#F8F9FA] min-h-screen pb-24">
+
+<div id="app">
+
+    <!-- Header Section -->
+    <header class="relative w-full h-64 overflow-hidden rounded-b-[2.5rem] shadow-xl shrink-0">
+        <!-- Energetic Action Background -->
+        <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?q=80&w=1000&auto=format&fit=crop" 
+             class="absolute inset-0 w-full h-full object-cover" alt="Bali Action Header">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1D3557]/90 via-[#1D3557]/40 to-transparent"></div>
+        
+        <div class="absolute bottom-16 left-6 text-white">
+            <span class="px-3 py-1 bg-red-600/90 rounded-full text-[10px] font-bold tracking-widest uppercase mb-2 inline-block shadow-lg">Action Edition</span>
+            <h1 class="text-4xl font-bold leading-tight">Bali 2025 <br><span class="italic text-orange-300">Adventure</span></h1>
+        </div>
+
+        <div class="absolute bottom-4 right-4 flex gap-2 z-20">
+            <button @click="currentTab = 'itinerary'" :class="['tab-btn w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 text-slate-600 backdrop-blur-sm', currentTab === 'itinerary' ? 'active' : '']">
+                <i class="fa-solid fa-map-location-dot"></i>
+            </button>
+            <button @click="currentTab = 'info'" :class="['tab-btn w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 text-slate-600 backdrop-blur-sm', currentTab === 'info' ? 'active' : '']">
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
+            <button @click="currentTab = 'shopping'" :class="['tab-btn w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 text-slate-600 backdrop-blur-sm', currentTab === 'shopping' ? 'active' : '']">
+                <i class="fa-solid fa-basket-shopping"></i>
+            </button>
+            <button @click="currentTab = 'expenses'" :class="['tab-btn w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 text-slate-600 backdrop-blur-sm', currentTab === 'expenses' ? 'active' : '']">
+                <i class="fa-solid fa-sack-dollar"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- TAB 1: ITINERARY -->
+    <div v-show="currentTab === 'itinerary'" class="animate-fade-in">
+        
+        <!-- Date Navigator -->
+        <div class="sticky top-0 z-30 bg-[#F8F9FA]/95 backdrop-blur-md shadow-sm py-2">
+            <div class="flex overflow-x-auto scrollbar-hide px-4 gap-2 py-2">
+                <div v-for="(day, index) in tripDays" :key="index" 
+                     @click="selectDay(index)"
+                     :class="['flex-shrink-0 flex flex-col items-center justify-center w-14 h-16 rounded-xl transition-all cursor-pointer border', 
+                              activeDayIndex === index ? 'bg-[#1D3557] text-white border-[#1D3557] shadow-lg transform scale-105' : 'bg-white text-slate-400 border-slate-200']">
+                    <span class="text-lg font-bold font-serif leading-none mb-1">{{ day.weekday }}</span>
+                    <span class="text-[10px] font-bold tracking-wider">{{ day.dateShort }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-4 py-4 max-w-lg mx-auto">
+            
+            <!-- Weather Widget -->
+            <div class="glass-panel rounded-2xl p-4 mb-6 flex items-center justify-between bg-gradient-to-r from-orange-50 to-red-50 border-none">
+                <div class="flex items-center gap-3">
+                    <div class="text-3xl text-orange-500">{{ weatherData.icon }}</div>
+                    <div>
+                        <div class="text-2xl font-bold text-slate-800">{{ weatherData.temp }}°C</div>
+                        <div class="text-xs text-slate-500">Perfect for Surf</div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm font-semibold text-slate-700">Canggu, Bali</div>
+                    <div class="text-xs text-slate-400 font-mono">15:42 PM</div>
+                </div>
+            </div>
+
+            <!-- Itinerary List -->
+            <div id="itinerary-list" class="space-y-0 relative pb-20">
+                <div v-for="(item, index) in currentDayItems" :key="item.id" class="relative group itinerary-item">
+                    
+                    <!-- Transport Spacer -->
+                    <div v-if="index > 0" class="flex items-center justify-center py-4 relative">
+                        <div class="absolute left-6 top-0 bottom-0 w-0.5 bg-slate-200 -z-10"></div>
+                        <div class="bg-white px-3 py-1 rounded-full border border-slate-200 text-[10px] font-bold text-slate-400 flex items-center gap-1.5 shadow-sm z-10">
+                            <i :class="['fa-solid', getTransportIcon(item.transportType)]"></i>
+                            <span>{{ item.transportTime }} min</span>
+                        </div>
+                    </div>
+
+                    <!-- From Hotel -->
+                    <div v-if="index === 0 && !isFlight(item.category)" class="flex items-center gap-2 mb-3 px-2 text-xs text-slate-400 font-medium">
+                        <i class="fa-solid fa-hotel text-slate-300"></i>
+                        <span>From Hotel: {{ item.transportTime || '15' }} min</span>
+                    </div>
+
+                    <!-- Card -->
+                    <div @click="openMap(item.name)" class="glass-panel bg-white rounded-2xl p-4 relative active:scale-[0.98] transition-transform cursor-pointer border-l-4 overflow-hidden"
+                         :class="getCategoryColor(item.category)">
+                        
+                        <div class="drag-handle absolute top-3 right-3 text-white/80 bg-black/20 hover:bg-black/40 rounded p-1.5 z-20 backdrop-blur-sm transition-colors">
+                            <i class="fa-solid fa-grip-lines"></i>
+                        </div>
+
+                        <!-- Flight Card -->
+                        <div v-if="item.category === 'flight'" class="flex flex-col gap-2">
+                            <div class="flex justify-between items-center border-b border-dashed border-slate-200 pb-2">
+                                <div class="text-lg font-bold text-slate-800"><i class="fa-solid fa-plane-departure mr-2 text-[#E63946]"></i>{{ item.name }}</div>
+                                <div class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold">Flight</div>
+                            </div>
+                            <div class="flex justify-between mt-1 text-sm">
+                                <div><div class="text-[10px] text-slate-400 font-bold">DEP</div><div class="font-mono font-bold">{{ item.startTime }}</div></div>
+                                <div class="flex-1 flex flex-col items-center justify-center px-4 relative">
+                                    <div class="text-[10px] text-slate-400">Direct</div>
+                                    <div class="w-full h-0.5 bg-slate-200 mt-1"></div>
+                                    <i class="fa-solid fa-plane absolute top-1/2 left-1/2 -translate-x-1/2 translate-y-0.5 text-slate-300 text-xs"></i>
+                                </div>
+                                <div class="text-right"><div class="text-[10px] text-slate-400 font-bold">ARR</div><div class="font-mono font-bold">{{ item.endTime }}</div></div>
+                            </div>
+                        </div>
+
+                        <!-- Standard Card -->
+                        <div v-else>
+                            <!-- Hero Image -->
+                            <div v-if="item.image" class="w-[calc(100%+2rem)] -ml-4 -mt-4 h-36 mb-3 relative">
+                                <img :src="item.image" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                                <div class="absolute bottom-3 left-4 text-white">
+                                    <h3 class="font-bold text-lg leading-tight shadow-black drop-shadow-md">{{ item.name }}</h3>
+                                    <div class="flex items-center gap-2 text-xs font-medium opacity-90 mt-1">
+                                        <span class="bg-white/20 backdrop-blur-md px-2 py-0.5 rounded text-white border border-white/30">{{ getCategoryLabel(item.category) }}</span>
+                                        <span v-if="item.openTime" class="flex items-center gap-1"><i class="fa-regular fa-clock"></i> {{ item.openTime }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="mb-2">
+                                <h3 class="font-bold text-lg text-slate-800">{{ item.name }}</h3>
+                            </div>
+
+                            <!-- Details -->
+                            <div class="flex flex-wrap gap-2 text-xs text-slate-500 mb-2" v-if="!item.image">
+                                <span class="bg-slate-100 px-2 py-1 rounded-md">{{ getCategoryLabel(item.category) }}</span>
+                                <span v-if="item.openTime" class="flex items-center gap-1 font-semibold text-teal-600"><i class="fa-regular fa-clock"></i> {{ item.openTime }}</span>
+                            </div>
+
+                            <p v-if="item.note" class="text-xs text-slate-600 mt-2 bg-slate-50 p-3 rounded-lg border border-slate-100 leading-relaxed">
+                                <i class="fa-solid fa-circle-info mr-1 text-[#E63946]"></i> {{ item.note }}
+                            </p>
+                        </div>
+                        
+                        <button @click.stop="editItem(item)" class="absolute bottom-2 right-2 text-slate-300 hover:text-blue-500 p-2 z-20">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentDayItems.length === 0" class="text-center py-12 text-slate-400">
+                <i class="fa-solid fa-person-running text-4xl mb-3 opacity-20"></i>
+                <p>No plans yet. Time to explore!</p>
+            </div>
+        </div>
+
+        <button @click="openAddModal" class="fab">
+            <i class="fa-solid fa-plus text-xl"></i>
+        </button>
+    </div>
+
+    <!-- TAB 2: INFO -->
+    <div v-show="currentTab === 'info'" class="px-4 py-6 max-w-lg mx-auto animate-fade-in pb-20">
+        <h2 class="text-2xl font-bold mb-6 text-slate-800">Trip Info</h2>
+
+        <!-- Currency -->
+        <div class="glass-panel bg-white p-5 rounded-2xl mb-6 shadow-sm border-t-4 border-[#1D3557]">
+            <h3 class="font-bold text-[#1D3557] mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-coins"></i> Currency Converter
+            </h3>
+            <div class="space-y-4">
+                <div class="relative">
+                    <label class="text-[10px] font-bold text-slate-400 absolute left-3 top-2">IDR (Indonesian Rupiah)</label>
+                    <input type="number" v-model="currency.idr" @input="updateCurrency('idr')" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 pb-2 pt-6 font-mono text-lg outline-none focus:border-[#E63946] focus:bg-white transition-colors">
+                </div>
+                <div class="flex gap-4">
+                    <div class="relative flex-1">
+                        <label class="text-[10px] font-bold text-slate-400 absolute left-3 top-2">USD</label>
+                        <input type="number" v-model="currency.usd" @input="updateCurrency('usd')" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 pb-2 pt-6 font-mono text-lg outline-none focus:border-[#E63946] focus:bg-white transition-colors">
+                    </div>
+                    <div class="relative flex-1">
+                        <label class="text-[10px] font-bold text-slate-400 absolute left-3 top-2">HKD</label>
+                        <input type="number" v-model="currency.hkd" @input="updateCurrency('hkd')" class="w-full bg-blue-50 border border-blue-200 rounded-xl px-3 pb-2 pt-6 font-mono text-lg font-bold text-blue-800 outline-none focus:border-[#E63946] focus:bg-white transition-colors">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Accommodation -->
+        <div class="bg-white rounded-2xl overflow-hidden mb-6 shadow-sm border border-slate-200">
+            <div class="h-32 relative">
+                <img src="https://images.unsplash.com/photo-1573052905904-23a8050e311d?auto=format&fit=crop&w=500&q=60" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                    <h3 class="text-white font-bold text-xl">Sunny Muse, Canggu</h3>
+                </div>
+            </div>
+            <div class="p-4">
+                <div class="flex gap-4 text-sm text-slate-600 mb-4">
+                    <div><i class="fa-solid fa-location-dot w-5 text-center mr-1"></i> Batu Bolong</div>
+                    <div><i class="fa-solid fa-wifi w-5 text-center mr-1"></i> Free Wifi</div>
+                </div>
+                <a href="https://maps.google.com/?q=Sunny+Muse+Canggu" target="_blank" class="block w-full text-center py-3 bg-slate-100 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-200 transition-colors">
+                    Get Directions
+                </a>
+            </div>
+        </div>
+
+        <!-- Emergency -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-red-50 p-4 rounded-2xl text-center border border-red-100">
+                <i class="fa-solid fa-user-shield text-2xl text-red-500 mb-2"></i>
+                <div class="font-bold text-red-800">Police</div>
+                <div class="text-xl font-mono font-bold">110</div>
+            </div>
+            <div class="bg-red-50 p-4 rounded-2xl text-center border border-red-100">
+                <i class="fa-solid fa-truck-medical text-2xl text-red-500 mb-2"></i>
+                <div class="font-bold text-red-800">Ambulance</div>
+                <div class="text-xl font-mono font-bold">118</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: SHOPPING -->
+    <div v-show="currentTab === 'shopping'" class="px-4 py-6 max-w-lg mx-auto animate-fade-in pb-20">
+        <h2 class="text-2xl font-bold mb-6 text-slate-800">Shopping List</h2>
+
+        <div v-if="shoppingList.length === 0" class="flex flex-col items-center justify-center py-16 text-slate-400 bg-white rounded-3xl border border-dashed border-slate-200">
+            <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                <i class="fa-solid fa-basket-shopping text-2xl text-slate-300"></i>
+            </div>
+            <p class="font-medium">List is empty</p>
+            <p class="text-xs mt-1">Add items like Sunscreen, Sambal, etc.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div v-for="(item, index) in shoppingList" :key="index" class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden group relative">
+                <div class="h-32 bg-slate-100 relative overflow-hidden">
+                    <img v-if="item.image" :src="item.image" class="w-full h-full object-cover">
+                    <div v-else class="w-full h-full flex items-center justify-center text-slate-300">
+                        <i class="fa-regular fa-image text-3xl"></i>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <div class="font-bold text-slate-800 truncate">{{ item.name }}</div>
+                    <div class="flex justify-between items-center mt-2">
+                        <label class="flex items-center space-x-2 text-sm text-slate-500 cursor-pointer">
+                            <input type="checkbox" v-model="item.checked" class="rounded text-[#E63946] focus:ring-[#E63946]">
+                            <span :class="{'line-through opacity-50': item.checked}">Got it</span>
+                        </label>
+                        <button @click="deleteShoppingItem(index)" class="text-slate-300 hover:text-red-400">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button @click="openShoppingModal" class="fab">
+            <i class="fa-solid fa-plus text-xl"></i>
+        </button>
+    </div>
+
+    <!-- TAB 4: EXPENSES -->
+    <div v-show="currentTab === 'expenses'" class="px-4 py-6 max-w-lg mx-auto animate-fade-in pb-20">
+        <h2 class="text-2xl font-bold mb-4 text-slate-800">Trip Expenses</h2>
+
+        <!-- Total Card -->
+        <div class="bg-gradient-to-br from-[#1D3557] to-[#457B9D] text-white rounded-2xl p-6 mb-6 shadow-lg relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
+            <div class="relative z-10">
+                <div class="text-xs font-bold opacity-70 mb-1 uppercase tracking-wider">Total Spent</div>
+                <div class="text-4xl font-mono font-bold tracking-tight mb-1">Rp {{ formatCurrency(totalExpenses) }}</div>
+                <div class="text-sm opacity-80 font-medium">≈ HK$ {{ formatCurrency(totalExpenses / 2000) }}</div>
+            </div>
+        </div>
+
+        <div class="space-y-3">
+            <div v-if="expenses.length === 0" class="text-center py-12 text-slate-400">
+                <p>No expenses recorded yet.</p>
+            </div>
+            
+            <div v-for="(expense, index) in expenses" :key="index" class="bg-white p-4 rounded-xl border border-slate-100 flex justify-between items-center shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div :class="['w-10 h-10 rounded-full flex items-center justify-center text-white', getCategoryColor(expense.category)]">
+                        <i :class="['fa-solid', getExpenseIcon(expense.category)]"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-800">{{ expense.name }}</div>
+                        <div class="text-xs text-slate-400">{{ expense.date }} • <span class="uppercase border border-slate-200 px-1 rounded text-[10px]">{{ expense.payment }}</span></div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="font-bold font-mono text-slate-700">-{{ formatCurrency(expense.amount) }}</div>
+                    <button @click="deleteExpense(index)" class="text-[10px] text-red-300 hover:text-red-500 mt-1">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <button @click="openExpenseModal" class="fab">
+            <i class="fa-solid fa-plus text-xl"></i>
+        </button>
+    </div>
+
+
+    <!-- MODALS -->
+
+    <!-- Add/Edit Itinerary Modal -->
+    <div v-if="showModal === 'itinerary'" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-4 backdrop-blur-sm" @click.self="closeModal">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl animate-fade-in-up">
+            <h3 class="text-xl font-bold mb-4 text-slate-800">{{ isEditing ? 'Edit Item' : 'New Adventure' }}</h3>
+            
+            <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Category</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button v-for="cat in categories" :key="cat.id" 
+                                @click="modalForm.category = cat.id"
+                                :class="['px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors', 
+                                         modalForm.category === cat.id ? 'bg-[#1D3557] text-white' : 'bg-slate-100 text-slate-600']">
+                            {{ cat.name }}
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Name</label>
+                    <input v-model="modalForm.name" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 outline-none focus:border-[#E63946]" placeholder="e.g. Surfing Lesson">
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Image URL (Optional)</label>
+                    <input v-model="modalForm.image" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 outline-none focus:border-[#E63946]" placeholder="https://...">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Start Time</label>
+                        <input v-model="modalForm.openTime" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 outline-none focus:border-[#E63946]" placeholder="09:00">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Ticket / Cost</label>
+                        <input v-model="modalForm.ticket" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 outline-none focus:border-[#E63946]" placeholder="e.g. 150k IDR">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Travel Time from prev location (min)</label>
+                    <div class="flex gap-2">
+                        <input v-model="modalForm.transportTime" type="number" class="w-24 bg-slate-50 border border-slate-200 rounded-lg p-3 outline-none focus:border-[#E63946]">
+                        <select v-model="modalForm.transportType" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg p-3 outline-none">
+                            <option value="car">Car / Gojek</option>
+                            <option value="walk">Walk</option>
+                            <option value="transit">Scooter</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Notes</label>
+                    <textarea v-model="modalForm.note" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 outline-none focus:border-[#E63946]"></textarea>
+                </div>
+            </div>
+
+            <div class="flex gap-3 mt-6">
+                <button v-if="isEditing" @click="confirmDeleteItinerary" class="flex-1 py-3 rounded-xl bg-red-50 text-red-500 font-bold hover:bg-red-100">Delete</button>
+                <button @click="saveItinerary" class="flex-[2] py-3 rounded-xl bg-[#1D3557] text-white font-bold hover:bg-[#457B9D]">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Modal -->
+    <div v-if="showModal === 'shopping'" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm" @click.self="closeModal">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl">
+            <h3 class="text-xl font-bold mb-4">Add Item</h3>
+            <input v-model="shoppingForm.name" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4" placeholder="Item Name">
+            <button @click="saveShoppingItem" class="w-full py-3 rounded-xl bg-[#1D3557] text-white font-bold">Add to List</button>
+        </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div v-if="showModal === 'expense'" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm" @click.self="closeModal">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl">
+            <h3 class="text-xl font-bold mb-4">Add Expense</h3>
+            <div class="space-y-3">
+                <select v-model="expenseForm.category" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
+                    <option value="food">Food & Drink</option>
+                    <option value="transport">Transport</option>
+                    <option value="hotel">Accommodation</option>
+                    <option value="ticket">Activity/Ticket</option>
+                    <option value="shopping">Shopping</option>
+                    <option value="other">Other</option>
+                </select>
+                <input v-model="expenseForm.name" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3" placeholder="Description">
+                <input v-model="expenseForm.amount" type="number" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3" placeholder="Amount (IDR)">
+                <div class="flex gap-2">
+                    <button @click="expenseForm.payment = 'cash'" :class="['flex-1 py-2 rounded-lg text-sm border', expenseForm.payment === 'cash' ? 'bg-teal-50 border-teal-500 text-teal-700' : 'border-slate-200']">Cash</button>
+                    <button @click="expenseForm.payment = 'card'" :class="['flex-1 py-2 rounded-lg text-sm border', expenseForm.payment === 'card' ? 'bg-teal-50 border-teal-500 text-teal-700' : 'border-slate-200']">Card</button>
+                </div>
+                <input v-model="expenseForm.date" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
+            </div>
+            <button @click="saveExpense" class="w-full py-3 rounded-xl bg-[#1D3557] text-white font-bold mt-4">Save Record</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const { createApp, ref, computed, onMounted, nextTick } = Vue;
+
+    createApp({
+        setup() {
+            // STATE
+            const currentTab = ref('itinerary');
+            const activeDayIndex = ref(0);
+            const showModal = ref(null);
+            const isEditing = ref(false);
+
+            // Updated Action-Packed Itinerary with Accurate Images
+            const tripDays = ref([
+                { id: 'd1', weekday: 'Fri', dateShort: 'Dec 21', items: [
+                    { id: 101, name: 'CX785 HKG-DPS', category: 'flight', startTime: '15:00 Arr', endTime: '16:30 Out', note: 'Arr Bali. Transfer to Canggu.', transportTime: 0, transportType: 'car' },
+                    { id: 103, name: 'Mason Canggu', category: 'food', openTime: '19:00', transportTime: 90, transportType: 'car', note: 'First Dinner: Quality meats & cheese.', image: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd2', weekday: 'Sat', dateShort: 'Dec 22', items: [
+                    { id: 201, name: 'BYND Fitness', category: 'other', openTime: '09:00', transportTime: 15, transportType: 'car', note: 'PT Session 1: Assessment', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=500&auto=format&fit=crop' },
+                    { id: 202, name: 'Surf Lesson', category: 'attraction', openTime: '11:00', transportTime: 15, transportType: 'transit', note: 'Batu Bolong Beach. Upper body workout!', image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=500&auto=format&fit=crop' },
+                    { id: 203, name: 'Nalu Bowls', category: 'food', openTime: '13:30', transportTime: 5, transportType: 'walk', note: 'Quick fuel: Acai Bowl', image: 'https://images.unsplash.com/photo-1590301157890-4810ed352733?q=80&w=500&auto=format&fit=crop' },
+                    { id: 204, name: 'Tanah Lot Exploration', category: 'attraction', openTime: '15:00', transportTime: 30, transportType: 'transit', note: 'Low tide cave exploration', image: 'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?q=80&w=500&auto=format&fit=crop' },
+                    { id: 205, name: 'Local Warung', category: 'food', openTime: '18:00', transportTime: 10, transportType: 'walk', note: 'Authentic Indonesian dinner', image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd3', weekday: 'Sun', dateShort: 'Dec 23', items: [
+                    { id: 301, name: 'BYND Fitness', category: 'other', openTime: '08:00', transportTime: 15, transportType: 'car', note: 'PT Session 2', image: 'https://images.unsplash.com/photo-1574680096141-9c32f2783101?q=80&w=500&auto=format&fit=crop' },
+                    { id: 302, name: 'Paragliding Timbis', category: 'attraction', openTime: '12:00', transportTime: 90, transportType: 'car', note: 'Flight over the southern cliffs', image: 'https://images.unsplash.com/photo-1474302770737-173ee21bab63?q=80&w=500&auto=format&fit=crop' },
+                    { id: 303, name: 'Suluban Beach', category: 'attraction', openTime: '14:30', transportTime: 30, transportType: 'car', note: 'Blue Point Cave exploration', image: 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?q=80&w=500&auto=format&fit=crop' },
+                    { id: 304, name: 'Kecak Fire Dance', category: 'attraction', openTime: '18:00', transportTime: 20, transportType: 'car', note: 'Uluwatu Temple Sunset', image: 'https://images.unsplash.com/photo-1518081461904-ea69279b4e63?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd4', weekday: 'Mon', dateShort: 'Dec 24', items: [
+                    { id: 401, name: 'BYND Fitness', category: 'other', openTime: '09:00', transportTime: 15, transportType: 'car', note: 'PT Session 3', image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=500&auto=format&fit=crop' },
+                    { id: 402, name: 'Silver Making Class', category: 'attraction', openTime: '11:30', transportTime: 15, transportType: 'car', note: 'Craft your own jewelry', image: 'https://images.unsplash.com/photo-1610375461490-6d615d66142c?q=80&w=500&auto=format&fit=crop' },
+                    { id: 403, name: 'Jungle Padel', category: 'attraction', openTime: '15:00', transportTime: 20, transportType: 'car', note: 'Padel Tennis match', image: 'https://images.unsplash.com/photo-1626249223889-da6544976c6c?q=80&w=500&auto=format&fit=crop' },
+                    { id: 404, name: 'Xmas Eve Dinner', category: 'food', openTime: '19:00', transportTime: 15, transportType: 'car', note: 'Celebration Meal', image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd5', weekday: 'Tue', dateShort: 'Dec 25', items: [
+                    { id: 501, name: 'BYND Fitness', category: 'other', openTime: '10:00', transportTime: 15, transportType: 'car', note: 'PT Session 4: Xmas Pump', image: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=500&auto=format&fit=crop' },
+                    { id: 502, name: 'Rice Field Ride', category: 'attraction', openTime: '13:00', transportTime: 15, transportType: 'transit', note: 'Scooter explore Pererenan', image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?q=80&w=500&auto=format&fit=crop' },
+                    { id: 503, name: 'La Brisa', category: 'attraction', openTime: '15:30', transportTime: 20, transportType: 'transit', note: 'Chill Xmas afternoon', image: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd6', weekday: 'Wed', dateShort: 'Dec 26', items: [
+                    { id: 601, name: 'BYND Fitness', category: 'other', openTime: '07:30', transportTime: 15, transportType: 'car', note: 'Early session', image: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?q=80&w=500&auto=format&fit=crop' },
+                    { id: 602, name: 'ATV Jungle Ride', category: 'attraction', openTime: '11:00', transportTime: 90, transportType: 'car', note: 'Mud & Adrenaline in Ubud', image: 'https://images.unsplash.com/photo-1596401057633-565652ca65a0?q=80&w=500&auto=format&fit=crop' },
+                    { id: 603, name: 'White Water Rafting', category: 'attraction', openTime: '13:30', transportTime: 0, transportType: 'walk', note: 'Ayung River adventure', image: 'https://images.unsplash.com/photo-1530866495561-507c9faab2ed?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd7', weekday: 'Thu', dateShort: 'Dec 27', items: [
+                    { id: 701, name: 'Mt Batur Trekking', category: 'attraction', openTime: '02:00', transportTime: 90, transportType: 'car', note: 'Hiking for Sunrise', image: 'https://images.unsplash.com/photo-1544669866-2358cb2e9c1c?q=80&w=500&auto=format&fit=crop' },
+                    { id: 702, name: 'Natural Hot Spring', category: 'attraction', openTime: '09:00', transportTime: 10, transportType: 'car', note: 'Recovery soak', image: 'https://images.unsplash.com/photo-1572293318856-43c242c752df?q=80&w=500&auto=format&fit=crop' },
+                    { id: 703, name: 'Nap Time', category: 'other', openTime: '13:00', transportTime: 90, transportType: 'car', note: 'Recover at Hotel', image: 'https://images.unsplash.com/photo-1520206183501-b80df610434f?q=80&w=500&auto=format&fit=crop' },
+                    { id: 704, name: 'BYND Fitness', category: 'other', openTime: '17:00', transportTime: 10, transportType: 'car', note: 'Active Recovery / Foam Rolling', image: 'https://images.unsplash.com/photo-1576678927484-cc907957088c?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd8', weekday: 'Fri', dateShort: 'Dec 28', items: [
+                    { id: 801, name: 'BYND Fitness', category: 'other', openTime: '09:00', transportTime: 15, transportType: 'car', note: 'PT Session 7', image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=500&auto=format&fit=crop' },
+                    { id: 802, name: 'Melukat Purification', category: 'attraction', openTime: '11:30', transportTime: 60, transportType: 'car', note: 'Tirta Empul Holy Water ritual', image: 'https://images.unsplash.com/photo-1598886222830-675270c3260c?q=80&w=500&auto=format&fit=crop' },
+                    { id: 803, name: 'Green School Tour', category: 'attraction', openTime: '15:00', transportTime: 30, transportType: 'car', note: 'Amazing Bamboo Architecture', image: 'https://images.unsplash.com/photo-1504966981333-605df71740bd?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd9', weekday: 'Sat', dateShort: 'Dec 29', items: [
+                    { id: 901, name: 'BYND Fitness', category: 'other', openTime: '09:00', transportTime: 15, transportType: 'car', note: 'PT Session 8', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=500&auto=format&fit=crop' },
+                    { id: 902, name: 'Perfume Workshop', category: 'attraction', openTime: '11:30', transportTime: 20, transportType: 'car', note: 'Create your own scent', image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=500&auto=format&fit=crop' },
+                    { id: 903, name: 'Pasar Badung', category: 'attraction', openTime: '14:30', transportTime: 30, transportType: 'car', note: 'Local Market Exploration', image: 'https://images.unsplash.com/photo-1519999482648-25049ddd37b1?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd10', weekday: 'Sun', dateShort: 'Dec 30', items: [
+                    { id: 1001, name: 'BYND Fitness', category: 'other', openTime: '08:00', transportTime: 15, transportType: 'car', note: 'PT Session 9', image: 'https://images.unsplash.com/photo-1574680096141-9c32f2783101?q=80&w=500&auto=format&fit=crop' },
+                    { id: 1002, name: 'Jatiluwih Rice Terrace', category: 'attraction', openTime: '12:00', transportTime: 90, transportType: 'car', note: 'E-Bike Tour UNESCO site', image: 'https://images.unsplash.com/photo-1571984405176-5958bd9ac31d?q=80&w=500&auto=format&fit=crop' },
+                    { id: 1003, name: 'Leke Leke Waterfall', category: 'attraction', openTime: '16:00', transportTime: 40, transportType: 'car', note: 'Hidden waterfall hike', image: 'https://images.unsplash.com/photo-1579707923727-463207dbb345?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd11', weekday: 'Mon', dateShort: 'Dec 31', items: [
+                    { id: 1101, name: 'BYND Fitness', category: 'other', openTime: '10:00', transportTime: 15, transportType: 'car', note: 'PT Session 10: Finale', image: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=500&auto=format&fit=crop' },
+                    { id: 1102, name: 'Hair & Nail Spa', category: 'other', openTime: '15:00', transportTime: 10, transportType: 'car', note: 'Prep for NYE Party', image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=500&auto=format&fit=crop' },
+                    { id: 1103, name: 'NYE Party', category: 'attraction', openTime: '21:00', transportTime: 20, transportType: 'car', note: 'Atlas / Finns Countdown', image: 'https://images.unsplash.com/photo-1466065478561-ef28b0403ca1?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd12', weekday: 'Tue', dateShort: 'Jan 1', items: [
+                    { id: 1201, name: 'Ceramic Workshop', category: 'attraction', openTime: '13:00', transportTime: 20, transportType: 'car', note: 'Mindful pottery @ Nusa Clay', image: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?q=80&w=500&auto=format&fit=crop' },
+                    { id: 1202, name: 'BYND Fitness', category: 'other', openTime: '15:30', transportTime: 15, transportType: 'car', note: 'PT Session 11: Light', image: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?q=80&w=500&auto=format&fit=crop' },
+                    { id: 1203, name: 'Ice Bath Challenge', category: 'other', openTime: '17:00', transportTime: 10, transportType: 'car', note: 'Samadi Bali Reset', image: 'https://images.unsplash.com/photo-1573455494060-c5595004fb6c?q=80&w=500&auto=format&fit=crop' }
+                ]},
+                { id: 'd13', weekday: 'Wed', dateShort: 'Jan 2', items: [
+                    { id: 1301, name: 'BYND Fitness', category: 'other', openTime: '08:00', transportTime: 15, transportType: 'car', note: 'Last Session', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=500&auto=format&fit=crop' },
+                    { id: 1302, name: 'Supermarket Run', category: 'shopping', openTime: '10:30', transportTime: 10, transportType: 'car', note: 'Buy Sambal & Coffee', image: 'https://images.unsplash.com/photo-1627485937980-221c88ac04f9?q=80&w=500&auto=format&fit=crop' },
+                    { id: 1303, name: 'To Airport', category: 'flight', openTime: '13:00', transportTime: 120, transportType: 'car', note: 'Departure', image: 'https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?q=80&w=500&auto=format&fit=crop' }
+                ]}
+            ]);
+
+            // Shopping List (Empty as requested)
+            const shoppingList = ref([]);
+
+            // Expenses Data (Empty as requested)
+            const expenses = ref([]);
+
+            // Currency - Default Rates (Approx)
+            // 1 HKD = 2000 IDR
+            // 1 USD = 7.8 HKD
+            // 1 USD = 15600 IDR
+            const rates = {
+                hkdToIdr: 2000,
+                usdToHkd: 7.8,
+            };
+
+            const currency = ref({ idr: 200000, usd: 12.8, hkd: 100 }); 
+            const weatherData = ref({ icon: '🌊', temp: 29, feelsLike: 32 });
+
+            // Forms
+            const modalForm = ref({});
+            const shoppingForm = ref({ name: '', image: null });
+            const expenseForm = ref({ category: 'food', name: '', amount: '', payment: 'cash', date: new Date().toISOString().split('T')[0] });
+
+            const categories = [
+                { id: 'attraction', name: 'Activity' },
+                { id: 'hotel', name: 'Stay' },
+                { id: 'food', name: 'Food' },
+                { id: 'shopping', name: 'Shop' },
+                { id: 'flight', name: 'Flight' },
+                { id: 'other', name: 'Other' }
+            ];
+
+            // COMPUTED
+            const currentDayItems = computed(() => {
+                return tripDays.value[activeDayIndex.value].items;
+            });
+
+            const totalExpenses = computed(() => {
+                return expenses.value.reduce((sum, item) => sum + Number(item.amount), 0);
+            });
+
+            // METHODS
+            const selectDay = (index) => {
+                activeDayIndex.value = index;
+                nextTick(() => initSortable());
+            };
+
+            const getCategoryColor = (cat) => {
+                const map = {
+                    attraction: 'border-orange-400',
+                    hotel: 'border-blue-400',
+                    food: 'border-green-400',
+                    shopping: 'border-purple-400',
+                    flight: 'border-slate-600',
+                    other: 'border-teal-400'
+                };
+                return map[cat] || 'border-gray-200';
+            };
+            
+            const getCategoryLabel = (cat) => {
+                const found = categories.find(c => c.id === cat);
+                return found ? found.name : cat;
+            };
+
+            const getTransportIcon = (type) => {
+                if (type === 'walk') return 'fa-person-walking';
+                if (type === 'transit') return 'fa-motorcycle';
+                return 'fa-car'; // default
+            };
+
+            const getExpenseIcon = (cat) => {
+                const map = { food: 'utensils', transport: 'car', hotel: 'bed', ticket: 'ticket', shopping: 'bag-shopping', other: 'receipt' };
+                return map[cat] || 'receipt';
+            };
+
+            // Enhanced Currency Converter
+            const updateCurrency = (source) => {
+                const val = parseFloat(currency.value[source]);
+                if (isNaN(val)) return;
+
+                if (source === 'hkd') {
+                    currency.value.idr = (val * rates.hkdToIdr).toFixed(0);
+                    currency.value.usd = (val / rates.usdToHkd).toFixed(2);
+                } else if (source === 'idr') {
+                    currency.value.hkd = (val / rates.hkdToIdr).toFixed(2);
+                    currency.value.usd = ((val / rates.hkdToIdr) / rates.usdToHkd).toFixed(2);
+                } else if (source === 'usd') {
+                    currency.value.hkd = (val * rates.usdToHkd).toFixed(2);
+                    currency.value.idr = (val * rates.usdToHkd * rates.hkdToIdr).toFixed(0);
+                }
+            };
+
+            const openMap = (query) => {
+                window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query + ' Bali')}`, '_blank');
+            };
+
+            // Itinerary Actions
+            const openAddModal = () => {
+                isEditing.value = false;
+                modalForm.value = { category: 'attraction', transportTime: 15, transportType: 'car' }; // Defaults
+                showModal.value = 'itinerary';
+            };
+
+            const editItem = (item) => {
+                isEditing.value = true;
+                modalForm.value = { ...item }; // Clone
+                showModal.value = 'itinerary';
+            };
+
+            const saveItinerary = () => {
+                if (!modalForm.value.name) return;
+                
+                const items = tripDays.value[activeDayIndex.value].items;
+                
+                if (isEditing.value) {
+                    const idx = items.findIndex(i => i.id === modalForm.value.id);
+                    if (idx !== -1) items[idx] = { ...modalForm.value };
+                } else {
+                    items.push({
+                        id: Date.now(),
+                        ...modalForm.value
+                    });
+                }
+                closeModal();
+            };
+
+            const confirmDeleteItinerary = () => {
+                if (confirm('Delete this item?')) {
+                    const items = tripDays.value[activeDayIndex.value].items;
+                    const idx = items.findIndex(i => i.id === modalForm.value.id);
+                    if (idx !== -1) items.splice(idx, 1);
+                    closeModal();
+                }
+            };
+
+            // Shopping Actions
+            const openShoppingModal = () => {
+                shoppingForm.value = { name: '', image: null };
+                showModal.value = 'shopping';
+            };
+
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    shoppingForm.value.image = URL.createObjectURL(file);
+                }
+            };
+
+            const saveShoppingItem = () => {
+                if (shoppingForm.value.name) {
+                    shoppingList.value.push({ ...shoppingForm.value, checked: false });
+                    closeModal();
+                }
+            };
+
+            const deleteShoppingItem = (index) => {
+                shoppingList.value.splice(index, 1);
+            };
+
+            // Expense Actions
+            const openExpenseModal = () => {
+                expenseForm.value = { category: 'food', name: '', amount: '', payment: 'cash', date: new Date().toISOString().split('T')[0] };
+                showModal.value = 'expense';
+            };
+
+            const saveExpense = () => {
+                if (expenseForm.value.name && expenseForm.value.amount) {
+                    expenses.value.unshift({ ...expenseForm.value });
+                    closeModal();
+                }
+            };
+
+            const deleteExpense = (index) => {
+                if(confirm('Remove expense?')) expenses.value.splice(index, 1);
+            };
+
+            const formatCurrency = (val) => {
+                return Number(val).toLocaleString(undefined, { maximumFractionDigits: 0 });
+            };
+
+            const closeModal = () => {
+                showModal.value = null;
+            };
+
+            const isFlight = (cat) => cat === 'flight';
+
+            // Drag and Drop Logic
+            const initSortable = () => {
+                const el = document.getElementById('itinerary-list');
+                if (el) {
+                    Sortable.create(el, {
+                        handle: '.drag-handle',
+                        animation: 150,
+                        onEnd: (evt) => {
+                            // Update Vue Data based on new DOM order
+                            const item = tripDays.value[activeDayIndex.value].items.splice(evt.oldIndex, 1)[0];
+                            tripDays.value[activeDayIndex.value].items.splice(evt.newIndex, 0, item);
+                        }
+                    });
+                }
+            };
+
+            onMounted(() => {
+                initSortable();
+            });
+
+            return {
+                currentTab, activeDayIndex, tripDays, currentDayItems,
+                weatherData, currency, shoppingList, expenses, totalExpenses,
+                showModal, isEditing, modalForm, shoppingForm, expenseForm, categories,
+                selectDay, getCategoryColor, getCategoryLabel, getTransportIcon, getExpenseIcon,
+                updateCurrency, openMap, formatCurrency, isFlight,
+                openAddModal, editItem, saveItinerary, confirmDeleteItinerary,
+                openShoppingModal, handleImageUpload, saveShoppingItem, deleteShoppingItem,
+                openExpenseModal, saveExpense, deleteExpense, closeModal
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>
